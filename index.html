@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>热辣曼谷行 · 回忆册</title>
+<style>
+:root{
+  --bg:#f5f0e6; --surface:#fffdf7; --surface2:#faf5ea; --ink:#2d2a25; --muted:#786f62;
+  --line:#ded4c2; --shadow:0 8px 28px rgba(74,60,38,.08);
+  --d1:#4f9d69; --d2:#3f7fa8; --d3:#d98a4a; --d4:#8a6fb0; --d5:#c85b5b; --river:#8ec2d6;
+  --badge:#f0e2c8; --badge-ink:#7a5a20;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#14171b; --surface:#1d2228; --surface2:#232930; --ink:#eae5db; --muted:#a9a195;
+    --line:#343c45; --shadow:0 10px 30px rgba(0,0,0,.35);
+    --d1:#6bc38a; --d2:#6aaed6; --d3:#eda762; --d4:#b096d6; --d5:#e47a7a; --river:#3f6b80;
+    --badge:#3a3122; --badge-ink:#e8c98a;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:15px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  padding:18px 14px 60px; -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:820px;margin:0 auto}
+.card{
+  background:var(--surface); border:1px solid var(--line); border-radius:18px;
+  padding:20px; margin:0 0 18px; box-shadow:var(--shadow);
+}
+h1,h2,h3{margin:0 0 10px;line-height:1.3}
+h1{font-size:29px;letter-spacing:.5px}
+h2{font-size:20px;display:flex;align-items:center;gap:9px}
+h2 .dot{width:9px;height:9px;border-radius:50%;background:var(--d2);display:inline-block}
+h3{font-size:16px}
+p{margin:6px 0}
+a{color:inherit}
+.loc{color:var(--d2);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:pointer}
+.loc:hover{opacity:.75}
+.hint{font-size:12px;color:var(--muted)}
+.eyebrow{font-size:12px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+.lead{color:var(--muted);margin:2px 0 14px}
+
+/* hero / memory clock */
+.hero{background:linear-gradient(135deg,var(--surface),var(--surface2));position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;border:24px solid var(--badge);opacity:.45}
+.counter{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.counter div{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:11px 4px;text-align:center}
+.counter b{display:block;font-size:clamp(25px,7vw,42px);font-variant-numeric:tabular-nums;line-height:1.1;letter-spacing:1px}
+.counter span{font-size:12px;color:var(--muted)}
+.zone-note{font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px;margin-top:12px}
+.clocks{font-size:12px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+.event-chip{display:inline-flex;align-items:center;gap:7px;background:var(--badge);color:var(--badge-ink);border-radius:999px;padding:5px 12px;font-size:12px;margin:4px 6px 0 0}
+
+/* map */
+.mapwrap{width:100%;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:var(--surface2)}
+svg{display:block;width:100%;height:auto}
+.map-node{cursor:pointer}
+.map-node circle{stroke:var(--surface);stroke-width:2}
+.map-node:hover circle{stroke-width:4}
+.map-node text{font-size:11px;fill:var(--ink);paint-order:stroke;stroke:var(--surface2);stroke-width:3px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;color:var(--muted);margin-top:10px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block;vertical-align:middle;margin-right:5px}
+.nights{font-size:13px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+
+/* confirmed items */
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface2)}
+.item .t{font-weight:650;margin-bottom:4px}
+.item .m{font-size:13px;color:var(--muted)}
+.tag{display:inline-block;font-size:11px;border-radius:6px;padding:1px 7px;background:var(--badge);color:var(--badge-ink);margin-right:6px}
+.tag.red{background:var(--d5);color:#fff}
+.time{font-variant-numeric:tabular-nums;font-weight:650}
+
+/* day timeline */
+.day{border-top:1px dashed var(--line);padding-top:16px;margin-top:16px}
+.day:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.day-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.day-title{font-size:17px;font-weight:700}
+.day-title small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+.timeline{display:grid;grid-template-columns:74px 1fr;gap:0 12px;margin-top:10px}
+.timeline .slot{border-right:2px solid var(--line);text-align:right;padding:7px 10px 7px 0;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
+.timeline .body{padding:7px 0 7px 4px;position:relative}
+.timeline .body:before{content:"";position:absolute;left:-7px;top:15px;width:9px;height:9px;border-radius:50%;background:var(--d2)}
+.timeline .body b{font-weight:650}
+.badge-book{font-size:11px;background:var(--d5);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+details.daymap{margin:10px 0 2px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);padding:8px 12px}
+details.daymap summary{cursor:pointer;font-size:13px;color:var(--d2)}
+.minimap{margin-top:8px}
+.mini-label{font-size:10px;fill:var(--muted);paint-order:stroke;stroke:var(--surface2);stroke-width:3px}
+.route-btn,.copy-btn{
+  font:inherit;font-size:12px;background:var(--d2);color:#fff;border:0;border-radius:9px;
+  padding:7px 12px;cursor:pointer;margin:8px 6px 2px 0;
+}
+.route-btn:hover,.copy-btn:hover{filter:brightness(1.08)}
+.conflict{background:var(--badge);color:var(--badge-ink);border-radius:10px;padding:9px 12px;font-size:13px;margin-top:10px}
+
+/* todo + tips */
+ul.plain{list-style:none;padding:0;margin:8px 0}
+ul.plain li{padding:7px 0 7px 20px;border-bottom:1px dashed var(--line);position:relative;font-size:14px}
+ul.plain li:last-child{border-bottom:0}
+ul.plain li:before{content:"·";position:absolute;left:4px;color:var(--d3);font-size:22px;line-height:1}
+.tips li{padding-left:20px}
+.tips li:before{content:"→";color:var(--d1);font-size:14px}
+footer{text-align:center;color:var(--muted);font-size:11px;margin-top:26px;padding:0 10px}
+@media print{.card{box-shadow:none;break-inside:avoid}.route-btn{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section class="card hero">
+  <div class="eyebrow">此刻关注 · 回忆时钟</div>
+  <h1>热辣曼谷行</h1>
+  <p class="lead">2026.06.11 — 06.17 · 曼谷 · 5 天 4 夜 / 7 天 6 夜</p>
+  <p class="lead" style="margin-bottom:4px">距离出发那一刻，已经过去</p>
+  <div class="counter" aria-label="正计时">
+    <div><b id="cd-d">000</b><span>天</span></div>
+    <div><b id="cd-h">00</b><span>时</span></div>
+    <div><b id="cd-m">00</b><span>分</span></div>
+    <div><b id="cd-s">00</b><span>秒</span></div>
+  </div>
+  <div>
+    <span class="event-chip">首站 · <time data-iso="2026-06-11T14:05:00+07:00" data-tz="Asia/Bangkok">14:05</time> 曼谷 UTC+7 · <a class="loc" data-map="Suvarnabhumi Airport, Bangkok">素万那普机场 T1</a></span>
+    <span class="event-chip">末站 · <time data-iso="2026-06-17T21:05:00+08:00" data-tz="Asia/Shanghai">21:05</time> 合肥 UTC+8</span>
+  </div>
+  <p class="zone-note">锚点：<time data-iso="2026-06-11T08:05:00+08:00" data-tz="Asia/Shanghai">08:05</time> 合肥起飞（北京时间 UTC+8）／同刻曼谷 07:05（UTC+7）。本册为回忆册，故用正计时；所有时间均按事件当地时区显示，跨时区打开不会算错。</p>
+  <div class="clocks">此刻 北京 <span id="clock-cn">--:--:--</span> UTC+8 · 曼谷 <span id="clock-th">--:--:--</span> UTC+7</div>
+</section>
+
+<section class="card">
+  <h2><span class="dot" style="background:var(--d1)"></span>行程总览地图</h2>
+  <p class="hint">手绘示意，不按比例。点任意地点可直接唤起 Google 地图导航；每天下面还有可展开的当日路线和全天多点导航。</p>
+  <div class="mapwrap">
+    <svg viewBox="0 0 680 400" role="img" aria-label="曼谷行程手绘路线图">
+      <defs>
+        <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/></filter>
+      </defs>
+      <g filter="url(#rough)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 424 34 C 405 92 424 128 400 176 C 378 220 392 268 356 330 C 344 350 340 372 338 392" stroke="var(--river)" stroke-width="16" opacity=".55"/>
+        <path d="M 424 34 C 405 92 424 128 400 176 C 378 220 392 268 356 330 C 344 350 340 372 338 392" stroke="var(--river)" stroke-width="2" opacity=".9"/>
+        <!-- day routes -->
+        <path d="M 618 78 Q 500 122 306 264 Q 326 248 340 230" stroke="var(--d1)" stroke-width="3.5"/>
+        <path d="M 300 270 Q 380 190 452 112 Q 466 128 470 140 Q 466 154 458 166 Q 452 180 446 190 Q 428 190 408 196 Q 392 226 372 272 Q 320 258 268 244" stroke="var(--d2)" stroke-width="3.5"/>
+        <path d="M 296 272 Q 356 250 420 236 Q 404 264 390 288 Q 344 292 300 272" stroke="var(--d3)" stroke-width="3.5"/>
+        <path d="M 300 272 Q 250 250 214 214" stroke="var(--d4)" stroke-width="3" stroke-dasharray="7 6"/>
+        <path d="M 304 276 Q 460 200 618 84" stroke="var(--d5)" stroke-width="3" stroke-dasharray="8 6"/>
+      </g>
+      <g filter="url(#rough)">
+        <a class="map-node" data-map="Suvarnabhumi Airport, Bangkok"><circle cx="618" cy="78" r="8" fill="var(--d1)"/><text x="608" y="64" text-anchor="end">素万那普机场</text></a>
+        <a class="map-node" data-map="Chong Nonsi BTS, Sathorn, Bangkok"><circle cx="300" cy="270" r="9" fill="var(--d1)"/><text x="288" y="290" text-anchor="end">酒店（待补）⌂</text></a>
+        <a class="map-node" data-map="Nueng Nom Nua Chulalongkorn, Bangkok"><circle cx="340" cy="230" r="7" fill="var(--d1)"/><text x="350" y="222">朱拉隆功夜市</text></a>
+        <a class="map-node" data-map="Bangkok National Museum"><circle cx="452" cy="112" r="7" fill="var(--d2)"/><text x="462" y="106">国家博物馆</text></a>
+        <a class="map-node" data-map="Grand Palace, Bangkok"><circle cx="470" cy="140" r="7" fill="var(--d2)"/><text x="480" y="144">大皇宫 / 玉佛寺</text></a>
+        <a class="map-node" data-map="Wat Pho, Bangkok"><circle cx="458" cy="166" r="6" fill="var(--d2)"/><text x="468" y="170">卧佛寺</text></a>
+        <a class="map-node" data-map="Tha Tien Pier, Bangkok"><circle cx="446" cy="190" r="6" fill="var(--d2)"/><text x="420" y="208" text-anchor="end">塔天码头</text></a>
+        <a class="map-node" data-map="Wat Arun, Bangkok"><circle cx="408" cy="196" r="7" fill="var(--d2)"/><text x="398" y="184" text-anchor="end">郑王庙</text></a>
+        <a class="map-node" data-map="Asiatique The Riverfront, Bangkok"><circle cx="372" cy="272" r="8" fill="var(--d2)"/><text x="380" y="292">Asiatique</text></a>
+        <a class="map-node" data-map="DJ Station, Silom, Bangkok"><circle cx="268" cy="244" r="6" fill="var(--d2)"/><text x="256" y="238" text-anchor="end">DJ Station</text></a>
+        <a class="map-node" data-map="Siam Paragon, Bangkok"><circle cx="420" cy="236" r="7" fill="var(--d3)"/><text x="430" y="232">暹罗商圈</text></a>
+        <a class="map-node" data-map="ICONSIAM, Bangkok"><circle cx="390" cy="288" r="7" fill="var(--d3)"/><text x="402" y="306">ICONSIAM</text></a>
+        <a class="map-node" data-map="Pattaya, Thailand"><circle cx="214" cy="214" r="6" fill="var(--d4)"/><text x="204" y="210" text-anchor="end">出海？（待定）</text></a>
+      </g>
+    </svg>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--d1)"></i>D1 抵达</span>
+    <span><i style="background:var(--d2)"></i>D2 旧城+夜游</span>
+    <span><i style="background:var(--d3)"></i>D3 逛街</span>
+    <span><i style="background:var(--d4)"></i>D4 待定</span>
+    <span><i style="background:var(--d5)"></i>返程</span>
+  </div>
+  <div class="nights"><b>每晚住哪</b>：6/11、6/12、6/13、6/14 全员同一家酒店（名称待补）；6/15、6/16 先回的人已离开，剩余的人仍住酒店（名称待补）；6/17 全员离店。</div>
+</section>
+
+<section class="card">
+  <h2><span class="dot" style="background:var(--d5)"></span>已确认的机票 / 包车 / 酒店 / 门票</h2>
+  <div class="grid">
+    <div class="item">
+      <div class="t">机票 · 去程 6/11 周四</div>
+      <div class="m"><time data-iso="2026-06-11T08:05:00+08:00" data-tz="Asia/Shanghai">08:05</time> <a class="loc" data-map="Hefei Xinqiao International Airport">合肥新桥</a>（北京 UTC+8）→ CZ3816 → <time data-iso="2026-06-11T10:15:00+08:00" data-tz="Asia/Shanghai">10:15</time> <a class="loc" data-map="Guangzhou Baiyun International Airport Terminal 2">广州白云 T2</a><br>中转 1h50m，行李直达<br><time data-iso="2026-06-11T12:05:00+08:00" data-tz="Asia/Shanghai">12:05</time> 广州 T2 → CZ5095 → <time data-iso="2026-06-11T14:05:00+07:00" data-tz="Asia/Bangkok">14:05</time> <a class="loc" data-map="Suvarnabhumi Airport, Bangkok">曼谷素万那普 T1</a>（曼谷 UTC+7）<br>参考票价 ¥1696 / 人</div>
+    </div>
+    <div class="item">
+      <div class="t">机票 · 返程 A（6/15 周一，部分人先回）</div>
+      <div class="m"><time data-iso="2026-06-15T12:40:00+07:00" data-tz="Asia/Bangkok">12:40</time> 曼谷 T1 → CZ8080 → <time data-iso="2026-06-15T16:40:00+08:00" data-tz="Asia/Shanghai">16:40</time> 广州 T2<br>中转 2h20m，行李直达<br><time data-iso="2026-06-15T19:00:00+08:00" data-tz="Asia/Shanghai">19:00</time> 广州 T2 → CZ3817 → <time data-iso="2026-06-15T21:05:00+08:00" data-tz="Asia/Shanghai">21:05</time> 合肥新桥<br>参考票价 ¥1426 / 人</div>
+    </div>
+    <div class="item">
+      <div class="t">机票 · 返程 B（6/17 周三，剩余人）</div>
+      <div class="m"><time data-iso="2026-06-17T11:20:00+07:00" data-tz="Asia/Bangkok">11:20</time> 曼谷 T1 → CZ358 → <time data-iso="2026-06-17T15:10:00+08:00" data-tz="Asia/Shanghai">15:10</time> 广州 T2<br>中转 3h50m，行李直达<br><time data-iso="2026-06-17T19:00:00+08:00" data-tz="Asia/Shanghai">19:00</time> 广州 T2 → CZ3817 → <time data-iso="2026-06-17T21:05:00+08:00" data-tz="Asia/Shanghai">21:05</time> 合肥新桥</div>
+    </div>
+    <div class="item">
+      <div class="t">上海出发航班</div>
+      <div class="m">攻略只写了「直飞」，航班号、起降时间、机场航站楼均待补。发截图后我补进来。</div>
+    </div>
+    <div class="item">
+      <div class="t">机场接机包车</div>
+      <div class="m">¥258，舒适 9 座，6 人约 ¥43/人。接机点：<a class="loc" data-map="Suvarnabhumi Airport Gate 3, Bangkok">素万那普机场 3 号门</a>（取完行李按「3 号门」指示）。<br>日期：6/11；服务：曼谷机场 → 曼谷市区。<br>司机姓名 / 电话：待补。</div>
+    </div>
+    <div class="item">
+      <div class="t">酒店</div>
+      <div class="m">名称：<span class="tag">待补</span>　英文地址：<span class="tag">待补</span>（TDAC 入境卡要用）<br>电话：<span class="tag">待补</span>　入住：6/11　退房：6/15 或 6/17（分批）<br>位置线索：<a class="loc" data-map="Chong Nonsi BTS, Bangkok">BTS Chong Nonsi 3 号出口</a>附近，<a class="loc" data-map="Som Tam Nua Sathorn, Bangkok">建兴酒家</a>在对面；距朱拉隆功夜市约 2 km。</div>
+    </div>
+    <div class="item">
+      <div class="t">门票 · 博物馆 + 大皇宫 + 玉佛寺中文讲解</div>
+      <div class="m">6/12 08:50 集合，09:00–12:30；¥318（6 人约 ¥53/人）。<br>集合点：<a class="loc" data-map="Bangkok National Museum">曼谷国家博物馆</a>。大皇宫门票 500 铢已含玉佛寺。<br>需提前订；着装须遮肩、过膝。</div>
+    </div>
+    <div class="item">
+      <div class="t">门票 · 卧佛寺 / 郑王庙 / 渡船</div>
+      <div class="m"><a class="loc" data-map="Wat Pho, Bangkok">卧佛寺</a> 300 铢；<a class="loc" data-map="Wat Arun, Bangkok">郑王庙</a> 200 铢；<a class="loc" data-map="Tha Tien Pier, Bangkok">塔天码头</a>渡船 5 铢/人；蓝旗观光船至 Asiatique 约 6 元/人。</div>
+    </div>
+    <div class="item">
+      <div class="t">夜游湄南河 + 自助</div>
+      <div class="m">6/12 <time data-iso="2026-06-12T16:15:00+07:00" data-tz="Asia/Bangkok">16:15</time>–<time data-iso="2026-06-12T20:30:00+07:00" data-tz="Asia/Bangkok">20:30</time>（曼谷 UTC+7），¥278/位，第二位半价。<br>码头：<a class="loc" data-map="Asiatique The Riverfront, Bangkok">Asiatique The Riverfront</a>，2194 Charoen Krung Rd, Wat Phraya Krai, Bang Kho Laem, Bangkok 10120。<br>换票：7~8 号仓库中间；登船：直走 Pier 1。需提前订。</div>
+    </div>
+    <div class="item">
+      <div class="t">餐厅（已收藏）</div>
+      <div class="m"><a class="loc" data-map="Som Tam Nua Sathorn, Bangkok">建兴酒家（素里翁分店）</a>：素里翁路 169、169/7-12 号，11:00–21:30，BTS Chong Nonsi 3 号出口。<br><a class="loc" data-map="Pad Thai Kratong Thong, Bangkok">Pad Thai Kratong Thong</a>：270/272 Maha Rat Rd, Phra Nakhon, Bangkok 10200，17:30 收摊。<br>电话：待补。</div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="dot" style="background:var(--d3)"></span>逐日行程</h2>
+  <p class="hint">左侧为事件当地时区时间；<span class="badge-book">需提前订</span> 表示必须提前订票 / 预约的项目。</p>
+
+  <div class="day">
+    <div class="day-head"><div class="day-title" style="color:var(--d1)">Day 1 · 6/11 周四 <small>抵达 · 入境 · 夜市</small></div></div>
+    <details class="daymap"><summary>展开当日路线地图</summary><div class="minimap" data-stops="合肥新桥::Hefei Xinqiao International Airport|广州白云::Guangzhou Baiyun International Airport|素万那普::Suvarnabhumi Airport, Bangkok|酒店::Chong Nonsi BTS, Bangkok|朱拉隆功夜市::Nueng Nom Nua Chulalongkorn, Bangkok"></div><button class="route-btn" data-mode="driving" data-route="合肥新桥::Hefei Xinqiao International Airport|广州白云::Guangzhou Baiyun International Airport|素万那普::Suvarnabhumi Airport, Bangkok|酒店::Chong Nonsi BTS, Bangkok|朱拉隆功夜市::Nueng Nom Nua Chulalongkorn, Bangkok">一键打开全天多点导航 ↗</button></details>
+    <div class="timeline">
+      <div class="slot">08:05<br><small>北京</small></div><div class="body"><b>合肥新桥起飞</b> CZ3816，10:15 到广州 T2；中转 1h50m</div>
+      <div class="slot">14:05<br><small>曼谷</small></div><div class="body"><b><a class="loc" data-map="Suvarnabhumi Airport, Bangkok">素万那普机场 T1</a> 落地</b>，CZ5095</div>
+      <div class="slot">15:00</div><div class="body">入境路线：旅客到达 → 行李转盘 → 海关入境（外国人护照，禁止拍照）→ 录指纹 / 人脸 / 盖章</div>
+      <div class="slot">16:00</div><div class="body">取行李后到 <b>3 号门接机点</b> 找自己名字，上包车（¥258 / 6 人）<span class="badge-book">需提前订</span></div>
+      <div class="slot">17:00</div><div class="body">入住酒店（名称待补）⌂</div>
+      <div class="slot">19:30</div><div class="body"><b><a class="loc" data-map="Nueng Nom Nua Chulalongkorn, Bangkok">朱拉隆功夜市</a></b>：步行约 2 km / 打车（可能堵车）/ tuk-tuk；<a class="loc" data-map="Nueng Nom Nua Chulalongkorn, Bangkok">Nueng Nom Nua 牛奶小子</a> 打卡，自由发挥</div>
+      <div class="slot">21:30</div><div class="body">回酒店休息（<a class="loc" data-map="Som Tam Nua Sathorn, Bangkok">建兴酒家</a>就在酒店边）</div>
+    </div>
+  </div>
+
+  <div class="day">
+    <div class="day-head"><div class="day-title" style="color:var(--d2)">Day 2 · 6/12 周五 <small>旧城 · 寺庙 · 夜游</small></div></div>
+    <details class="daymap"><summary>展开当日路线地图</summary><div class="minimap" data-stops="酒店::Chong Nonsi BTS, Bangkok|国家博物馆::Bangkok National Museum|大皇宫::Grand Palace, Bangkok|卧佛寺::Wat Pho, Bangkok|塔天码头::Tha Tien Pier, Bangkok|郑王庙::Wat Arun, Bangkok|Asiatique::Asiatique The Riverfront, Bangkok"></div><button class="route-btn" data-mode="transit" data-route="酒店::Chong Nonsi BTS, Bangkok|国家博物馆::Bangkok National Museum|大皇宫::Grand Palace, Bangkok|卧佛寺::Wat Pho, Bangkok|塔天码头::Tha Tien Pier, Bangkok|郑王庙::Wat Arun, Bangkok|Asiatique::Asiatique The Riverfront, Bangkok">一键打开全天多点导航 ↗</button></details>
+    <div class="timeline">
+      <div class="slot">07:45</div><div class="body">从酒店出发去博物馆，打车约 30–50 分钟（早高峰预留 60 分钟）</div>
+      <div class="slot">08:50</div><div class="body"><b><a class="loc" data-map="Bangkok National Museum">曼谷国家博物馆</a> 集合</b>，中文讲解 ¥318 / 6 人<span class="badge-book">需提前订</span></div>
+      <div class="slot">09:00</div><div class="body">导游带看各建筑，约 1.5 小时</div>
+      <div class="slot">10:30</div><div class="body">讲解结束，自行步行至大皇宫地下通道</div>
+      <div class="slot">10:50</div><div class="body">地下通道集合，进入大皇宫</div>
+      <div class="slot">11:00</div><div class="body"><b><a class="loc" data-map="Grand Palace, Bangkok">大皇宫 + 玉佛寺</a></b> 讲解约 1.5 小时；禁裙装 / 背心，须遮肩过膝</div>
+      <div class="slot">12:30</div><div class="body">原地解散，午饭 12:30–14:00（可机动）：<a class="loc" data-map="Pad Thai Kratong Thong, Bangkok">Pad Thai Kratong Thong</a>，270/272 Maha Rat Rd</div>
+      <div class="slot">14:00</div><div class="body"><b><a class="loc" data-map="Wat Pho, Bangkok">卧佛寺 + 按摩学校</a></b>，约 1 小时，门票 300 铢，步行前往</div>
+      <div class="slot">15:00</div><div class="body">步行至 <a class="loc" data-map="Tha Tien Pier, Bangkok">塔天码头</a>，渡船 5 铢/人过河到 <a class="loc" data-map="Wat Arun, Bangkok">郑王庙</a>（门票 200 铢，拍照即可）</div>
+      <div class="slot">15:45</div><div class="body">离开郑王庙，乘蓝旗船 / 打车前往 Asiatique（约 25–40 分钟）</div>
+      <div class="slot">16:15</div><div class="body"><b><a class="loc" data-map="Asiatique The Riverfront, Bangkok">Asiatique 7~8 号仓库中间换票</a></b>，直走 Pier 1 登船<span class="badge-book">需提前订</span></div>
+      <div class="slot">16:15</div><div class="body">夜游湄南河 + 自助至 20:30，¥278/位（第二位半价）</div>
+      <div class="slot">20:30</div><div class="body">打车 / tuk-tuk 回酒店休息，或去 <a class="loc" data-map="DJ Station, Silom, Bangkok">DJ Station</a> 酒吧</div>
+    </div>
+    <div class="conflict">⚠ 攻略原写「郑王庙 15:00–17:00」与「16:15 登船」重叠，且中间要渡河换乘，硬排会迟到。本册已改为 <b>15:45 前离开郑王庙</b>；若想看夕阳，需换更晚的船班或放弃郑王庙。</div>
+  </div>
+
+  <div class="day">
+    <div class="day-head"><div class="day-title" style="color:var(--d3)">Day 3 · 6/13 周六 <small>泳池 · 逛街 · 吃喝</small></div></div>
+    <details class="daymap"><summary>展开当日路线地图</summary><div class="minimap" data-stops="酒店::Chong Nonsi BTS, Bangkok|建兴酒家::Som Tam Nua Sathorn, Bangkok|暹罗商圈::Siam Paragon, Bangkok|ICONSIAM::ICONSIAM, Bangkok"></div><button class="route-btn" data-mode="transit" data-route="酒店::Chong Nonsi BTS, Bangkok|建兴酒家::Som Tam Nua Sathorn, Bangkok|暹罗商圈::Siam Paragon, Bangkok|ICONSIAM::ICONSIAM, Bangkok">一键打开全天多点导航 ↗</button></details>
+    <div class="timeline">
+      <div class="slot">09:30</div><div class="body">睡懒觉 + 酒店顶楼泳池</div>
+      <div class="slot">11:30</div><div class="body">中午酒店对面 <b><a class="loc" data-map="Som Tam Nua Sathorn, Bangkok">建兴酒家（素里翁分店）</a></b>，人均约 ¥124</div>
+      <div class="slot">13:30</div><div class="body"><b><a class="loc" data-map="Siam Paragon, Bangkok">暹罗商圈</a></b>：Big C、尚泰、百丽宫、暹罗中心、暹罗探索、MBK、网红天桥、四面佛</div>
+      <div class="slot">17:30</div><div class="body"><b><a class="loc" data-map="ICONSIAM, Bangkok">ICONSIAM</a></b> 逛街 + 河景夜景</div>
+      <div class="slot">21:00</div><div class="body">回酒店 ⌂</div>
+    </div>
+  </div>
+
+  <div class="day">
+    <div class="day-head"><div class="day-title" style="color:var(--d4)">Day 4 · 6/14 周日 <small>待定</small></div></div>
+    <details class="daymap"><summary>展开当日路线地图</summary><div class="minimap" data-stops="酒店::Chong Nonsi BTS, Bangkok|待定::Pattaya, Thailand"></div><button class="route-btn" data-mode="driving" data-route="酒店::Chong Nonsi BTS, Bangkok|待定::Pattaya, Thailand">一键打开全天多点导航 ↗</button></details>
+    <div class="timeline">
+      <div class="slot">全天</div><div class="body">攻略只写了「包车出海？」——三种选项：<br>① 包车去芭提雅 / 格兰岛，曼谷→芭提雅车程约 2–2.5 小时，需确认人数与预算；<br>② 曼谷补逛：金山寺、唐人街、郑王庙夜景；<br>③ 酒店休息 + 泳池。</div>
+    </div>
+  </div>
+
+  <div class="day">
+    <div class="day-head"><div class="day-title" style="color:var(--d5)">Day 5 · 6/15 周一 <small>部分人先回</small></div></div>
+    <details class="daymap"><summary>展开当日路线地图</summary><div class="minimap" data-stops="酒店::Chong Nonsi BTS, Bangkok|素万那普::Suvarnabhumi Airport, Bangkok"></div><button class="route-btn" data-mode="driving" data-route="酒店::Chong Nonsi BTS, Bangkok|素万那普::Suvarnabhumi Airport, Bangkok">一键打开全天多点导航 ↗</button></details>
+    <div class="timeline">
+      <div class="slot">09:00</div><div class="body">早餐、退房</div>
+      <div class="slot">10:00</div><div class="body">出发去机场，车程约 60–90 分钟（预留堵车）</div>
+      <div class="slot">12:40</div><div class="body">曼谷 T1 起飞 CZ8080 → 16:40 广州 T2；19:00 广州 → 21:05 合肥（北京 UTC+8）</div>
+      <div class="slot">全天</div><div class="body">剩余的人继续住酒店 ⌂</div>
+    </div>
+  </div>
+
+  <div class="day">
+    <div class="day-head"><div class="day-title" style="color:var(--d5)">Day 6 · 6/16 周二 <small>仅剩余的人</small></div></div>
+    <div class="timeline">
+      <div class="slot">全天</div><div class="body">自由活动，待补。酒店 ⌂（名称待补）。</div>
+    </div>
+  </div>
+
+  <div class="day">
+    <div class="day-head"><div class="day-title" style="color:var(--d5)">Day 7 · 6/17 周三 <small>剩余人返程</small></div></div>
+    <details class="daymap"><summary>展开当日路线地图</summary><div class="minimap" data-stops="酒店::Chong Nonsi BTS, Bangkok|素万那普::Suvarnabhumi Airport, Bangkok"></div><button class="route-btn" data-mode="driving" data-route="酒店::Chong Nonsi BTS, Bangkok|素万那普::Suvarnabhumi Airport, Bangkok">一键打开全天多点导航 ↗</button></details>
+    <div class="timeline">
+      <div class="slot">08:30</div><div class="body">早餐、退房</div>
+      <div class="slot">09:30</div><div class="body">出发去机场，车程约 60–90 分钟（预留堵车）</div>
+      <div class="slot">11:20</div><div class="body">曼谷 T1 起飞 CZ358 → 15:10 广州 T2；19:00 广州 → 21:05 合肥</div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="dot" style="background:var(--d4)"></span>待办清单</h2>
+  <p class="hint">纯列表，不做勾选（勾选只存在各自浏览器里，多人看到的不一样）。办完一项告诉我，我改页面。</p>
+  <ul class="plain">
+    <li>补酒店名称、英文地址、电话、入住 / 退房日期（TDAC 要用英文地址）</li>
+    <li>补上海出发航班号、起降时间、航站楼</li>
+    <li>确认 6/15 与 6/17 两批返程分别有哪些人</li>
+    <li>确认第 4 天是否出海；若出海，补车 / 船预订与集合点</li>
+    <li>补接机包车司机姓名、电话、集合点照片</li>
+    <li>出发前 3 天内（含抵达当天）填 TDAC，官网 tdac.immigration.go.th，免费，保存二维码截图</li>
+    <li>备齐护照、往返机票截图、酒店截图，海关抽查时出示</li>
+    <li>确认夜游船订单凭证与换票点（Asiatique 7~8 号仓库中间）</li>
+    <li>带长裤 / 过膝裙 + 有袖上衣，大皇宫着装检查严格</li>
+    <li>换 5 铢零钱，用于塔天码头渡船</li>
+    <li>确认郑王庙与夜游船实际执行顺序（原攻略时间冲突）</li>
+    <li>后续截图发我，我更新本手册内容</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2><span class="dot" style="background:var(--d1)"></span>实用贴士</h2>
+  <ul class="plain tips">
+    <li><b>时区</b>：曼谷 UTC+7，北京 UTC+8，曼谷比北京晚 1 小时。本页所有时间都标了当地时区；航班时刻按出票当地时间显示，跨时区打开不会算错。</li>
+    <li><b>入境</b>：TDAC 电子入境卡须在抵达前 3 天内（含抵达当天）提交，官网 tdac.immigration.go.th，免费；下载确认文件并截图离线保存。海关内禁止拍照，别走收费快速通道。</li>
+    <li><b>接机</b>：素万那普机场取完行李后找「3 号门」接机点，在接机牌上找自己名字，确认后上车。</li>
+    <li><b>大皇宫着装</b>：遮肩、过膝；背心、短裤、短裙、破洞裤、紧身裤都可能被拒入。门口可租披肩但要排队，建议直接穿对。</li>
+    <li><b>闭馆日核对</b>：曼谷国家博物馆周一、周二闭馆（周三至周日 09:00–16:00），6/12 周五可去。大皇宫与玉佛寺曾于 2026/6/13–6/19 因王室葬礼对游客关闭，本行程排在 6/12，是关门前最后一天。</li>
+    <li><b>节假日</b>：2026/6/11–6/17 无泰国法定假日（6/1 卫塞节补假、6/3 素提达王后诞辰均不在段内）。6/13–14 为周末，商圈与夜市人流较大。</li>
+    <li><b>需提前预约</b>：本行程中博物馆+大皇宫中文讲解、湄南河夜游船、机场包车都需提前订。免费景点暂无需要预约的项目；若后续加入再核对。</li>
+    <li><b>车程核对</b>：机场→沙吞酒店约 35–50 km，非高峰 45–60 分钟、高峰 90 分钟以上；酒店→朱拉隆功夜市约 2 km，步行 25 分钟 / 打车 10 分钟；酒店→旧城约 10 km，打车 30–50 分钟；Asiatique→酒店约 6 km，打车 20–35 分钟。返程去机场务必预留 2 小时以上。</li>
+    <li><b>交通</b>：突突车先谈价；Grab 打车更稳。塔天码头渡船 5 铢，蓝旗观光船约 30 铢 / 段（攻略写 6 元/人）。</li>
+    <li><b>门票</b>：卧佛寺 300 铢、郑王庙 200 铢、大皇宫 500 铢（含玉佛寺），门票多为现金，备好零钞。</li>
+    <li><b>餐厅</b>：Pad Thai Kratong Thong 17:30 收摊，安排午餐时段去；建兴酒家素里翁店 11:00–21:30。</li>
+    <li><b>离线</b>：本页零外部依赖，可离线打开；点地点导航需要联网。</li>
+  </ul>
+</section>
+
+<footer>热辣曼谷行 · 回忆册 · 单文件离线可用 · 无确认号 / 证件号 / 房间号</footer>
+</div>
+
+<script>
+(function(){
+  var anchor = Date.parse('2026-06-11T08:05:00+08:00');
+  function pad(n,l){ n=String(n); while(n.length<l) n='0'+n; return n; }
+  function tick(){
+    var now=new Date();
+    var d=Math.max(0, now.getTime()-anchor);
+    var s=Math.floor(d/1000);
+    document.getElementById('cd-d').textContent=pad(Math.floor(s/86400),3);
+    document.getElementById('cd-h').textContent=pad(Math.floor(s%86400/3600),2);
+    document.getElementById('cd-m').textContent=pad(Math.floor(s%3600/60),2);
+    document.getElementById('cd-s').textContent=pad(s%60,2);
+    document.getElementById('clock-cn').textContent=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now);
+    document.getElementById('clock-th').textContent=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now);
+  }
+  tick(); setInterval(tick,1000);
+
+  document.querySelectorAll('time[data-iso]').forEach(function(t){
+    var d=new Date(t.dataset.iso);
+    if(isNaN(d)) return;
+    try{
+      t.textContent=new Intl.DateTimeFormat('zh-CN',{timeZone:t.dataset.tz,hour:'2-digit',minute:'2-digit',hour12:false}).format(d);
+    }catch(e){}
+  });
+
+  function mapsUrl(q){ return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q); }
+  document.querySelectorAll('[data-map]').forEach(function(a){
+    a.setAttribute('href',mapsUrl(a.dataset.map));
+    a.setAttribute('target','_blank');
+    a.setAttribute('rel','noopener noreferrer');
+  });
+
+  function parseStops(str){
+    return str.split('|').map(function(x){
+      var p=x.split('::'); return {name:p[0],q:p[1]||p[0]};
+    });
+  }
+  document.querySelectorAll('.minimap').forEach(function(el){
+    var stops=parseStops(el.dataset.stops);
+    var w=680,h=104,pad=48;
+    var step=stops.length>1?(w-pad*2)/(stops.length-1):0;
+    var d=stops.map(function(s,i){ return (i?'L':'M')+(pad+i*step)+',52'; }).join(' ');
+    var parts=['<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="当日路线示意">'];
+    parts.push('<path d="'+d+'" fill="none" stroke="var(--d2)" stroke-width="3" stroke-linecap="round"/>');
+    stops.forEach(function(s,i){
+      var x=pad+i*step;
+      parts.push('<circle cx="'+x+'" cy="52" r="6" fill="var(--d2)"/>');
+      parts.push('<text x="'+x+'" y="77" text-anchor="middle" class="mini-label">'+s.name.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</text>');
+    });
+    parts.push('</svg>');
+    el.innerHTML=parts.join('');
+  });
+
+  document.querySelectorAll('.route-btn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var stops=parseStops(btn.dataset.route).map(function(s){ return encodeURIComponent(s.q); });
+      if(stops.length<2) return;
+      var url='https://www.google.com/maps/dir/?api=1&origin='+stops[0]+'&destination='+stops[stops.length-1]+'&travelmode='+(btn.dataset.mode||'transit');
+      if(stops.length>2) url+='&waypoints='+stops.slice(1,-1).join('|');
+      window.open(url,'_blank','noopener');
+    });
+  });
+})();
+</script>
+</body>
+</html>
